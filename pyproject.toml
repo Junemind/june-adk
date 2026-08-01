@@ -31,8 +31,12 @@ Source = "https://github.com/Junemind/june-adk"
 Releases = "https://github.com/Junemind/June_releases"
 
 [project.optional-dependencies]
-db = ["google-adk[db]>=2", "aiosqlite>=0.20"]   # backfill CLI over DatabaseSessionService
-dev = ["pytest>=8", "ruff>=0.4", "google-adk[db]>=2", "aiosqlite>=0.20"]
+# greenlet is declared EXPLICITLY: SQLAlchemy's async engine requires it, but
+# SQLAlchemy's own dependency marker only auto-installs it on some platforms
+# (notably NOT macOS arm64) — without it, DatabaseSessionService fails at
+# runtime with "the greenlet library is required".
+db = ["google-adk[db]>=2", "aiosqlite>=0.20", "greenlet>=3"]
+dev = ["pytest>=8", "ruff>=0.4", "google-adk[db]>=2", "aiosqlite>=0.20", "greenlet>=3"]
 
 [project.scripts]
 june-adk = "june_adk.cli:main"
