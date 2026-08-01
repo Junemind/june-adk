@@ -91,4 +91,4 @@ echo
 echo "✓ pushed $TAG. The publish Action is now running:"
 echo "    https://github.com/Junemind/june-adk/actions/workflows/publish.yml"
 echo "  When it's green, verify from a clean env:"
-echo "    pip install --no-cache-dir 'june-adk[sqlite]==$VER' && june-adk --help"
+echo "    pip install --no-cache-dir 'june-adk[db]==$VER' && june-adk --help"
