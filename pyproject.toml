@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "june-adk"
+version = "0.1.0"
+description = "Give your Google ADK agent a June memory — a local-first MemoryService backed by a searchable, cited June knowledge canvas, plus a backfill CLI for existing session databases."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Junemind", email = "access@januraine.ai" }]
+keywords = ["google-adk", "adk", "agent-memory", "memory-service", "knowledge-graph", "june"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Thin by design (same posture as june-mcp / june-langgraph): stdlib HTTP,
+# no engine code. google-adk provides the MemoryService contract we implement.
+dependencies = [
+    "google-adk>=2",
+]
+
+[project.urls]
+Homepage = "https://june.januraine.ai"
+Source = "https://github.com/Junemind/june-adk"
+Releases = "https://github.com/Junemind/June_releases"
+
+[project.optional-dependencies]
+db = ["google-adk[db]>=2", "aiosqlite>=0.20"]   # backfill CLI over DatabaseSessionService
+dev = ["pytest>=8", "ruff>=0.4", "google-adk[db]>=2", "aiosqlite>=0.20"]
+
+[project.scripts]
+june-adk = "june_adk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

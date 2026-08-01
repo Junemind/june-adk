@@ -1,0 +1,42 @@
+name: publish
+
+# Publishes `june-adk` to PyPI via Trusted Publishing (OIDC — no stored
+# API tokens), same pattern as june-bench's publish-bench.yml. Triggered by a
+# `v*` tag (this repo has no other tag namespace); `workflow_dispatch` allows
+# a manual run too.
+#
+# One-time PyPI setup: create a "pending publisher" for project
+# `june-adk` pointing at owner `Junemind`, repo `june-adk`,
+# workflow `publish.yml` (environment left blank).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    name: build + publish june-adk to PyPI
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read           # checkout only — unlisted scopes drop to none
+      id-token: write          # OIDC, for PyPI Trusted Publishing (no token)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Test before publish (the tag is not proof — the suite is)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[db,dev]"
+          python -m ruff check src tests
+          python -m pytest -q
+      - name: Build sdist + wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build
+      - name: Twine metadata check
+        run: |
+          python -m pip install --upgrade twine
+          python -m twine check dist/*
+      - name: Publish to PyPI (Trusted Publishing — no token)
+        uses: pypa/gh-action-pypi-publish@release/v1
